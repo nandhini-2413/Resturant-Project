@@ -1,0 +1,429 @@
+1.User
+package com.collections;
+
+
+
+public class User {
+
+private String firstName;
+
+private String lastName;
+
+private String username;
+
+private String password;
+
+
+
+public User(String firstName, String lastName, String username, String password) {
+
+this.firstName = firstName;
+
+this.lastName = lastName;
+
+this.username = username;
+
+this.password = password;
+
+}
+
+
+
+public String getFirstName() {
+
+return firstName;
+
+}
+
+public String getLastName() {
+
+return lastName;
+
+}
+
+
+
+
+
+public String getUsername() {
+
+return username;
+
+}
+
+
+
+public String getPassword() {
+
+return password;
+
+}
+
+}
+-----------------------------------------------------
+
+2.Vehicle
+
+package com.collections;
+
+
+
+public class Vehicle {
+
+private String name;
+
+private int year;
+
+private int price;
+
+
+
+public Vehicle(String name, int year, int price) {
+
+this.name = name;
+
+this.year = year;
+
+this.price = price;
+
+}
+
+
+
+public String getName() {
+
+return name;
+
+}
+
+
+
+public int getYear() {
+
+return year;
+
+}
+
+
+
+public int getPrice() {
+
+return price;
+
+}
+
+
+
+@Override
+
+public String toString() {
+
+return name + " " + year + " " + price;
+
+}
+
+}
+--------------------------------------------------------
+
+3.IUser
+
+package com.collections;
+
+
+
+public interface IUser {
+
+void signUp(String firstName, String lastName, String username, String password);
+
+boolean login(String username, String password);
+
+}
+---------------------------------------------------------------------
+
+4.UserImpl
+
+package com.collections;
+
+
+
+import java.util.LinkedList;
+
+
+
+public class UserImpl implements IUser {
+
+private LinkedList<User> userList = new LinkedList<>();
+
+
+
+@Override
+
+public void signUp(String firstName, String lastName, String username, String password) {
+
+userList.add(new User(firstName, lastName, username, password));
+
+System.out.println("Thank you… your registration success!!!");
+
+}
+
+
+
+@Override
+
+public boolean login(String username, String password) {
+
+for (User user : userList) {
+
+if (user.getUsername().equals(username) && user.getPassword().equals(password)) {
+
+System.out.println(user.getFirstName() + user.getLastName()+ "!!!! Welcome to Autoshop world");
+
+return true;
+
+}
+
+}
+
+System.out.println("Invalid username or password.");
+
+return false;
+
+}
+
+}
+-----------------------------------------------------------------------------------------------
+5.IVehicle
+
+package com.collections;
+
+
+
+import java.util.List;
+
+
+
+public interface IVehicle {
+
+void addVehicle(String name, int year, int price);
+
+List<Vehicle> getAllVehicles();
+
+}
+---------------------------------------------------------------------------------------------
+
+6.VehicleImpl
+
+package com.collections;
+
+
+
+import java.util.LinkedList;
+
+import java.util.List;
+
+
+
+public class VehicleImpl implements IVehicle {
+
+private LinkedList<Vehicle> vehicleList = new LinkedList<>();
+
+
+
+@Override
+
+public void addVehicle(String name, int year, int price) {
+
+vehicleList.add(new Vehicle(name, year, price));
+
+}
+
+
+
+@Override
+
+public List<Vehicle> getAllVehicles() {
+
+return new LinkedList<>(vehicleList); // return a copy to avoid external modification
+
+}
+
+}
+---------------------------------------------------------------------------------------------------------
+7.TestClient
+
+package com.collections;
+
+
+
+import java.util.*;
+
+import java.util.Comparator;
+
+
+
+class Year implements Comparator<Vehicle> {
+
+public int compare(Vehicle v1, Vehicle v2) {
+
+return Integer.compare(v1.getYear(), v2.getYear());
+
+}
+
+}
+
+
+
+class Price implements Comparator<Vehicle> {
+
+public int compare(Vehicle v1, Vehicle v2) {
+
+return Integer.compare(v1.getPrice(), v2.getPrice());
+
+}
+
+}
+
+
+
+public class TestClient {
+
+public static void main(String[] args) {
+
+Scanner sc = new Scanner(System.in);
+
+IUser userService = new UserImpl();
+
+IVehicle vehicleService = new VehicleImpl();
+
+
+
+System.out.println("Welcome to AUTOSHOP WORLD!!!");
+
+
+
+// Signup
+
+System.out.println("Please signup with your details");
+
+System.out.print("Please enter your first name: ");
+
+String fname = sc.nextLine();
+
+System.out.print("Please enter your Last name :");
+
+String lname = sc.nextLine();
+
+System.out.print("Please enter your username: ");
+
+String uname = sc.nextLine();
+
+System.out.print("Please enter your password ");
+
+String pass = sc.nextLine();
+
+
+
+userService.signUp(fname, lname, uname, pass);
+
+
+
+// Login
+
+System.out.println("\nPlease sign in with your details");
+
+System.out.print("Please enter your username\n> ");
+
+String loginUser = sc.nextLine();
+
+System.out.print("Please enter your password\n> ");
+
+String loginPass = sc.nextLine();
+
+
+
+boolean isLoggedIn = userService.login(loginUser, loginPass);
+
+if (!isLoggedIn) return;
+
+
+
+// Add vehicles
+
+vehicleService.addVehicle("Toyota", 2019, 5000);
+
+vehicleService.addVehicle("Suzuki", 2016, 3500);
+
+vehicleService.addVehicle("Benz", 2021, 6000);
+
+vehicleService.addVehicle("Kia", 2020, 4500);
+
+
+
+System.out.println("\nList of Available Vehicles:");
+
+List<Vehicle> vehicles = new ArrayList<>(vehicleService.getAllVehicles());
+
+for (Vehicle v : vehicles) {
+
+System.out.println(v);
+
+}
+
+
+
+// Sorting
+
+System.out.print("\nEnter 'mfgyear' to sort by Year or 'price' to sort by Price: ");
+
+String sortChoice = sc.nextLine();
+
+
+
+switch (sortChoice) {
+
+case "mfgyear":
+
+Collections.sort(vehicles, new Year());
+
+System.out.println("\nSorted by Manufacture Year:");
+
+break;
+
+
+
+case "price":
+
+Collections.sort(vehicles, new Price());
+
+System.out.println("\nSorted by Price:");
+
+break;
+
+
+
+default:
+
+System.out.println("Invalid sort option!");
+
+return;
+
+}
+
+
+
+// Display using enhanced for loop
+
+for (Vehicle v : vehicles) {
+
+System.out.println(v.getName() + " " + v.getYear() + " " + v.getPrice());
+
+}
+
+
+
+
+
+}
+
+}
+
